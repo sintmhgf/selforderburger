@@ -1,0 +1,628 @@
+:root{
+    --pink: rgb(247, 76, 167);
+    --pink-tua: rgb(242, 43, 149);
+    --tinggi-header: 64px;
+
+    /* atur ukuran tumpukan burger di sini */
+    --lebar-layer: 200px;   /* lebar tiap bahan di preview */
+    --tumpuk: 70px;         /* seberapa besar bahan saling menimpa */
+}
+
+*{
+    box-sizing: border-box;
+}
+body{
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* ---------- Header ---------- */
+.header{
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--tinggi-header);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--pink);
+}
+.logo{
+    display: flex;
+    align-items: center;
+    color: white;
+    margin-left: 10px;
+}
+.logo img{
+    width: 44px;
+    margin-right: 10px;
+}
+.logo h1{
+    margin: 0;
+    font-size: 1.4rem;
+}
+.keranjang{
+    margin-right: 12px;
+}
+.keranjang button{
+    background-color: white;
+    color: var(--pink);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+.keranjang button:hover{
+    background-color: var(--pink-tua);
+    color: white;
+}
+
+/* ---------- Layout utama ---------- */
+.content{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+    align-items: start;
+}
+
+/* ---------- Preview (tumpukan burger) ---------- */
+.preview{
+    position: sticky;
+    top: calc(var(--tinggi-header) + 10px);
+    background-color: #fff0f8;
+    border: 2px dashed var(--pink);
+    border-radius: 10px;
+    padding: 10px;
+}
+.stack{
+    --skala: 1;
+    display: flex;
+    flex-direction: column-reverse; /* bahan pertama di bawah, berikutnya menumpuk ke atas */
+    align-items: center;
+    min-height: 420px;
+}
+.stack:empty::before{
+    content: "Klik bahan di menu untuk menyusun burger";
+    margin: auto;
+    padding: 0 20px;
+    text-align: center;
+    color: #b04a86;
+}
+.layer{
+    position: relative; /* supaya z-index berlaku */
+    display: block;
+    width: calc(var(--lebar-layer) * var(--skala));
+    max-width: 90%;
+    height: auto;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.layer + .layer{
+    margin-bottom: calc(var(--tumpuk) * var(--skala) * -1);
+}
+.layer:hover{
+    filter: brightness(0.85);
+}
+.layer.baru{
+    animation: jatuh 0.25s ease-out;
+}
+@keyframes jatuh{
+    from{ transform: translateY(-40px); opacity: 0; }
+    to{ transform: none; opacity: 1; }
+}
+
+.total{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 2px solid var(--pink);
+}
+.total h3{
+    margin: 0;
+}
+.total p{
+    margin: 0;
+    font-weight: bold;
+}
+#btn-reset{
+    background: white;
+    color: var(--pink);
+    border: 2px solid var(--pink);
+    border-radius: 5px;
+    padding: 8px 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+#btn-reset:hover{
+    background: var(--pink);
+    color: white;
+}
+
+/* ---------- Menu ---------- */
+.menu{
+    border: 2px solid #ff05bc;
+    border-radius: 5px;
+    background-color: var(--pink);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    padding: 8px;
+}
+.menu-item{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 6px;
+    background-color: #f9f9f9;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.1s;
+}
+.menu-item:hover{
+    background-color: white;
+    transform: translateY(-2px);
+}
+.menu-item:active{
+    transform: scale(0.95);
+}
+.menu-item img{
+    width: 100%;
+    max-width: 90px;
+    height: 70px;
+    object-fit: contain;
+}
+.menu-item h4{
+    margin: 4px 0 2px;
+    font-size: 14px;
+}
+.menu-item p{
+    margin: 0;
+    font-size: 13px;
+    color: #555;
+}
+
+/* ---------- Tombol bawah ---------- */
+.keranjang-item{
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    padding: 10px 20px;
+    background-color: white;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+}
+.keranjang-item button{
+    display: block;
+    width: 100%;
+    background-color: var(--pink);
+    color: white;
+    padding: 15px;
+    border: 2px solid var(--pink);
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.keranjang-item button:hover{
+    background-color: rgb(250, 250, 250);
+    color: var(--pink);
+}
+
+/* ---------- Notifikasi kecil ---------- */
+#toast{
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    transform: translate(-50%, 20px);
+    background: #333;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 50;
+}
+#toast.show{
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+
+/* ---------- Dialog keranjang ---------- */
+dialog{
+    border: none;
+    border-radius: 10px;
+    padding: 0;
+    width: min(480px, 92vw);
+    max-height: 90vh;
+}
+dialog::backdrop{
+    background: rgba(0, 0, 0, 0.5);
+}
+.dialog-isi{
+    padding: 16px;
+}
+.dialog-atas{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.dialog-atas h2{
+    margin: 0;
+    color: var(--pink);
+}
+#btn-tutup,
+#btn-racik-lagi{
+    background: white;
+    color: var(--pink);
+    border: 2px solid var(--pink);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+#btn-racik-lagi{
+    width: 100%;
+    padding: 12px;
+}
+#btn-tutup:hover,
+#btn-racik-lagi:hover{
+    background: var(--pink);
+    color: white;
+}
+.kosong{
+    text-align: center;
+    color: #888;
+}
+
+/* satu burger di keranjang */
+.item-keranjang{
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 2px solid #f5c2e0;
+    border-radius: 10px;
+    background: #fff8fc;
+}
+.info{
+    flex: 1;
+    min-width: 0;
+}
+.info-atas{
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+.info small{
+    display: block;
+    margin-top: 4px;
+    color: #666;
+    line-height: 1.4;
+}
+.qty{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+.qty button{
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--pink);
+    border-radius: 8px;
+    background: white;
+    color: var(--pink);
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.qty button:hover{
+    background: var(--pink);
+    color: white;
+}
+.qty .hapus{
+    width: auto;
+    height: auto;
+    border: none;
+    background: none;
+    color: #d33;
+    font-size: 14px;
+    text-decoration: underline;
+}
+.qty .hapus:hover{
+    background: none;
+    color: #a00;
+}
+.total-keranjang{
+    display: flex;
+    justify-content: space-between;
+    margin: 14px 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* form pemesan */
+#form-pesanan{
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+}
+#form-pesanan label{
+    margin-top: 8px;
+    font-weight: bold;
+}
+#form-pesanan input,
+#form-pesanan select,
+#form-pesanan textarea{
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+}
+#form-pesanan input:focus,
+#form-pesanan select:focus,
+#form-pesanan textarea:focus{
+    outline: none;
+    border-color: var(--pink);
+}
+#grup-meja{
+    display: grid;
+    gap: 6px;
+}
+#grup-meja[hidden]{
+    display: none;
+}
+#pesan-form{
+    min-height: 1.2em;
+    margin: 6px 0 0;
+    font-weight: bold;
+    color: #d33;
+}
+#pesan-form.sukses{
+    color: #2e8b57;
+}
+#btn-pesan{
+    padding: 14px;
+    background: var(--pink);
+    color: white;
+    border: 2px solid var(--pink);
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+#btn-pesan:hover{
+    background: white;
+    color: var(--pink);
+}
+
+/* ---------- HP / layar kecil ---------- */
+@media (max-width: 700px){
+    :root{
+        --lebar-layer: 120px;
+    }
+    .content{
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 10px;
+    }
+    .preview{
+        top: var(--tinggi-header);
+        z-index: 5;
+        padding: 8px;
+    }
+    .stack{
+        min-height: 0;
+        height: 38vh;
+    }
+    .menu{
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .keranjang-item{
+        padding: 8px 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .layer.baru{ animation: none; }
+}
+/* ---------- Dialog Struk ---------- */
+#dialog-struk {
+    width: min(380px, 92vw);
+}
+
+.struk-kertas {
+    background: #fff;
+    border: 1px dashed #999;
+    border-radius: 6px;
+    padding: 18px 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    color: #222;
+    line-height: 1.45;
+}
+
+.struk-header {
+    text-align: center;
+    border-bottom: 1px dashed #999;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.struk-header h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.struk-header p {
+    margin: 0;
+    font-size: 12px;
+    color: #555;
+}
+
+.struk-info {
+    border-bottom: 1px dashed #999;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.struk-baris {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.struk-item {
+    margin-bottom: 8px;
+}
+
+.struk-bahan {
+    font-size: 11.5px;
+    color: #555;
+    padding-left: 10px;
+}
+
+.struk-total {
+    border-top: 1px dashed #999;
+    border-bottom: 1px dashed #999;
+    padding: 8px 0;
+    margin: 10px 0;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.struk-catatan {
+    background: #f9f9f9;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    border-left: 3px solid #999;
+}
+
+.struk-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    margin-top: 8px;
+}
+
+.struk-aksi {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.struk-aksi button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#btn-cetak-struk {
+    background: white;
+    color: var(--pink);
+    border: 2px solid var(--pink);
+}
+
+#btn-cetak-struk:hover {
+    background: #fff0f8;
+}
+
+#btn-tutup-struk {
+    background: var(--pink);
+    color: white;
+    border: 2px solid var(--pink);
+}
+
+#btn-tutup-struk:hover {
+    background: var(--pink-tua);
+}
+
+/* Mode cetak printer */
+@media print {
+    body * { visibility: hidden; }
+    #dialog-struk, #isi-struk, #isi-struk * { visibility: visible; }
+    #dialog-struk {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+    }
+    .struk-kertas { border: none; }
+    .struk-aksi { display: none; }
+}
+/* ---------- Kolom Kanan & Pilihan Saus ---------- */
+.kanan {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kotak-saus {
+    background-color: #fff0f8;
+    border: 2px solid var(--pink);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.kotak-saus h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--pink-tua);
+}
+
+.grup-saus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.opsi-saus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 2px solid #f5c2e0;
+    border-radius: 8px;
+    background: white;
+    font-size: 13.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+}
+
+.opsi-saus:hover {
+    border-color: var(--pink);
+}
+
+.opsi-saus:has(input:checked) {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: white;
+    font-weight: bold;
+}
+
+.opsi-saus input {
+    margin: 0;
+    accent-color: white;
+}
