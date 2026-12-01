@@ -18,7 +18,7 @@
     </header>
 
     <main class="content">
-        <!-- bahan yang diklik akan muncul & menumpuk di sini -->
+        <!-- Kolom Kiri: Preview Tumpukan Burger -->
         <section class="preview">
             <div class="stack" id="stack"></div>
             <div class="total">
@@ -30,69 +30,83 @@
             </div>
         </section>
 
-        <!-- cukup isi data-harga, nama & gambar diambil otomatis dari tombol -->
-        <section class="menu">
-            <button type="button" class="menu-item" data-harga="2000">
-                <img src="img/roti-bawah.png" alt="">
-                <h4>Roti Bawah</h4>
-                <p>Rp. 2.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="2000">
-                <img src="img/roti-atas.png" alt="">
-                <h4>Roti Atas</h4>
-                <p>Rp. 2.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="5000">
-                <img src="img/ayam.png" alt="">
-                <h4>Ayam</h4>
-                <p>Rp. 5.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="4000">
-                <img src="img/bacon.png" alt="">
-                <h4>Bacon</h4>
-                <p>Rp. 4.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="6000">
-                <img src="img/sapi.png" alt="">
-                <h4>Sapi</h4>
-                <p>Rp. 6.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="4000">
-                <img src="img/ham.png" alt="">
-                <h4>Ham</h4>
-                <p>Rp. 4.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="3000">
-                <img src="img/keju.png" alt="">
-                <h4>Keju</h4>
-                <p>Rp. 3.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="1000">
-                <img src="img/slada.png" alt="">
-                <h4>Selada</h4>
-                <p>Rp. 1.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="1000">
-                <img src="img/tomat.png" alt="">
-                <h4>Tomat</h4>
-                <p>Rp. 1.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="1000">
-                <img src="img/bawang.png" alt="">
-                <h4>Bawang</h4>
-                <p>Rp. 1.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="4000">
-                <img src="img/pepperoni.png" alt="">
-                <h4>Pepperoni</h4>
-                <p>Rp. 4.000</p>
-            </button>
-            <button type="button" class="menu-item" data-harga="1000">
-                <img src="img/timun.png" alt="">
-                <h4>Timun</h4>
-                <p>Rp. 1.000</p>
-            </button>
-        </section>
+        <!-- Kolom Kanan: Menu Bahan + Pilihan Saus -->
+        <div class="kanan">
+            <section class="menu">
+                <button type="button" class="menu-item" data-harga="2000">
+                    <img src="img/roti-bawah.png" alt="">
+                    <h4>Roti Bawah</h4>
+                    <p>Rp. 2.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="2000">
+                    <img src="img/roti-atas.png" alt="">
+                    <h4>Roti Atas</h4>
+                    <p>Rp. 2.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="5000">
+                    <img src="img/ayam.png" alt="">
+                    <h4>Ayam</h4>
+                    <p>Rp. 5.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="4000">
+                    <img src="img/bacon.png" alt="">
+                    <h4>Bacon</h4>
+                    <p>Rp. 4.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="6000">
+                    <img src="img/sapi.png" alt="">
+                    <h4>Sapi</h4>
+                    <p>Rp. 6.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="4000">
+                    <img src="img/ham.png" alt="">
+                    <h4>Ham</h4>
+                    <p>Rp. 4.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="3000">
+                    <img src="img/keju.png" alt="">
+                    <h4>Keju</h4>
+                    <p>Rp. 3.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="1000">
+                    <img src="img/slada.png" alt="">
+                    <h4>Selada</h4>
+                    <p>Rp. 1.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="1000">
+                    <img src="img/tomat.png" alt="">
+                    <h4>Tomat</h4>
+                    <p>Rp. 1.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="1000">
+                    <img src="img/bawang.png" alt="">
+                    <h4>Bawang</h4>
+                    <p>Rp. 1.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="4000">
+                    <img src="img/pepperoni.png" alt="">
+                    <h4>Pepperoni</h4>
+                    <p>Rp. 4.000</p>
+                </button>
+                <button type="button" class="menu-item" data-harga="1000">
+                    <img src="img/timun.png" alt="">
+                    <h4>Timun</h4>
+                    <p>Rp. 1.000</p>
+                </button>
+            </section>
+
+            <!-- Kotak Pilihan Saus di Tampilan Awal -->
+            <section class="kotak-saus">
+                <h3>Pilih Saus (Gratis)</h3>
+                <div class="grup-saus" id="pilihan-saus">
+                    <label class="opsi-saus"><input type="checkbox" value="Saus Tomat"> Saus Tomat</label>
+                    <label class="opsi-saus"><input type="checkbox" value="Saus Sambal"> Saus Sambal</label>
+                    <label class="opsi-saus"><input type="checkbox" value="Mayones"> Mayones</label>
+                    <label class="opsi-saus"><input type="checkbox" value="Saus Keju"> Saus Keju</label>
+                    <label class="opsi-saus"><input type="checkbox" value="Saus BBQ"> Saus BBQ</label>
+                </div>
+            </section>
+        </div>
     </main>
 
     <div class="keranjang-item">
@@ -137,6 +151,15 @@
                 <p id="pesan-form" role="alert"></p>
                 <button type="button" id="btn-pesan">Kirim Pesanan</button>
             </form>
+        </div>
+    </dialog>
+    <dialog id="dialog-struk">
+        <div class="dialog-isi">
+            <div class="struk-kertas" id="isi-struk"></div>
+            <div class="struk-aksi">
+                <button type="button" id="btn-cetak-struk">Cetak Struk</button>
+                <button type="button" id="btn-tutup-struk">Selesai</button>
+            </div>
         </div>
     </dialog>
 

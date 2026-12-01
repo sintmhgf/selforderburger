@@ -7,10 +7,21 @@ const totalKeranjang = () => keranjang.reduce((t, k) => t + k.total * k.jumlah, 
 
 const stack = $('stack');
 const dialog = $('dialog-keranjang');
+const dialogStruk = $('dialog-struk');
 const toastEl = $('toast');
 
 let burger = [];    // bahan yang sedang disusun di preview
-let keranjang = []; // { bahan: [...], total: harga 1 burger, jumlah: 1 }
+let keranjang = []; // { bahan: [...], saus: [...], total: harga 1 burger, jumlah: 1 }
+
+/* ---------- Helper Saus ---------- */
+function ambilSausTerpilih() {
+    return Array.from(document.querySelectorAll('#pilihan-saus input:checked'))
+        .map(cb => cb.value);
+}
+
+function resetSaus() {
+    document.querySelectorAll('#pilihan-saus input').forEach(cb => cb.checked = false);
+}
 
 /* ---------- Gambar satu bahan (dipakai di preview) ---------- */
 function buatLayer(bahan, i) {
@@ -18,7 +29,7 @@ function buatLayer(bahan, i) {
     img.src = bahan.img;
     img.alt = bahan.nama;
     img.className = 'layer';
-    img.style.zIndex = i + 1; // makin akhir diklik, makin di depan
+    img.style.zIndex = i + 1;
     img.style.setProperty('--rasio', bahan.rasio);
     return img;
 }
@@ -46,7 +57,7 @@ document.querySelector('.menu').addEventListener('click', e => {
         nama: tombol.querySelector('h4').textContent,
         harga: Number(tombol.dataset.harga),
         img: gambar.getAttribute('src'),
-        rasio: gambar.naturalWidth ? gambar.naturalHeight / gambar.naturalWidth : 0.5 // tinggi : lebar
+        rasio: gambar.naturalWidth ? gambar.naturalHeight / gambar.naturalWidth : 0.5
     });
     renderPreview(true);
 });
@@ -61,6 +72,7 @@ stack.addEventListener('click', e => {
 
 $('btn-reset').addEventListener('click', () => {
     burger = [];
+    resetSaus();
     renderPreview(false);
 });
 
@@ -76,11 +88,14 @@ function renderKeranjang() {
         const item = document.createElement('div');
         item.className = 'item-keranjang';
 
+        const teksSaus = k.saus && k.saus.length > 0 ? k.saus.join(', ') : 'Tanpa saus';
+
         const info = document.createElement('div');
         info.className = 'info';
         info.innerHTML = `
             <div class="info-atas"><strong>Burger Racikanku</strong><b>${rupiah(k.total * k.jumlah)}</b></div>
-            <small>${k.bahan.map(b => b.nama).join(', ')}</small>
+            <small>Bahan: ${k.bahan.map(b => b.nama).join(', ')}</small>
+            <small>Saus: ${teksSaus}</small>
             <small>${rupiah(k.total)} per burger</small>
             <div class="qty">
                 <button type="button" data-aksi="kurang" data-index="${i}" aria-label="Kurangi">−</button>
@@ -99,8 +114,14 @@ $('btn-tambah').addEventListener('click', () => {
         tampilToast('Pilih bahan dulu, klik menu di atas.');
         return;
     }
-    keranjang.push({ bahan: [...burger], total: hitungTotal(burger), jumlah: 1 });
+    keranjang.push({
+        bahan: [...burger],
+        saus: ambilSausTerpilih(),
+        total: hitungTotal(burger),
+        jumlah: 1
+    });
     burger = [];
+    resetSaus();
     renderPreview(false);
     renderKeranjang();
     tampilToast('Burger masuk ke keranjang.');
@@ -124,19 +145,59 @@ $('btn-keranjang').addEventListener('click', () => {
 });
 $('btn-tutup').addEventListener('click', () => dialog.close());
 $('btn-racik-lagi').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // klik area gelap = tutup
+dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
-/* ---------- Form pemesan ---------- */
+/* ---------- Form pemesan & Struk ---------- */
 function pesanForm(teks, sukses) {
     const el = $('pesan-form');
     el.textContent = teks;
     el.classList.toggle('sukses', !!sukses);
 }
 
-// nomor meja hanya perlu kalau makan di tempat
 $('cara-makan').addEventListener('change', () => {
     $('grup-meja').hidden = $('cara-makan').value !== 'Makan di tempat';
 });
+
+function tampilkanStruk(pesanan) {
+    const itemHtml = pesanan.burger.map((b, idx) => {
+        const teksSaus = b.saus && b.saus.length > 0 ? b.saus.join(', ') : 'Tanpa saus';
+        return `
+            <div class="struk-item">
+                <div class="struk-baris">
+                    <span>${b.jumlah}x Burger #${idx + 1}</span>
+                    <span>${rupiah(b.total * b.jumlah)}</span>
+                </div>
+                <div class="struk-bahan">+ Bahan: ${b.bahan.map(item => item.nama).join(', ')}</div>
+                <div class="struk-bahan">+ Saus: ${teksSaus}</div>
+            </div>
+        `;
+    }).join('');
+
+    $('isi-struk').innerHTML = `
+        <div class="struk-header">
+            <h3>BURGERKU</h3>
+            <p>Self Order Receipt</p>
+        </div>
+        <div class="struk-info">
+            <div class="struk-baris"><span>No. Order</span><strong>#${pesanan.id}</strong></div>
+            <div class="struk-baris"><span>Tanggal</span><span>${pesanan.tanggal} ${pesanan.waktu}</span></div>
+            <div class="struk-baris"><span>Pemesan</span><span>${pesanan.nama}</span></div>
+            <div class="struk-baris"><span>Tipe</span><span>${pesanan.caraMakan}${pesanan.meja ? ' (Meja ' + pesanan.meja + ')' : ''}</span></div>
+        </div>
+        <div>${itemHtml}</div>
+        ${pesanan.catatan ? `<div class="struk-catatan"><strong>Catatan:</strong> ${pesanan.catatan}</div>` : ''}
+        <div class="struk-total struk-baris">
+            <span>TOTAL</span>
+            <span>${rupiah(pesanan.total)}</span>
+        </div>
+        <div class="struk-footer">
+            <p>Terima kasih atas pesanan Anda!<br>Silakan tunjukkan struk ini ke kasir.</p>
+        </div>
+    `;
+
+    dialog.close();
+    dialogStruk.showModal();
+}
 
 function kirimPesanan() {
     const nama = $('nama').value.trim();
@@ -147,25 +208,40 @@ function kirimPesanan() {
     if (!nama) { $('nama').focus(); return pesanForm('Isi nama pemesan dulu, ya.'); }
     if (caraMakan === 'Makan di tempat' && !meja) { $('meja').focus(); return pesanForm('Isi nomor meja dulu, ya.'); }
 
+    const sekarang = new Date();
     const pesanan = {
+        id: Math.floor(100 + Math.random() * 900),
+        tanggal: sekarang.toLocaleDateString('id-ID'),
+        waktu: sekarang.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         nama,
         caraMakan,
         meja: caraMakan === 'Makan di tempat' ? meja : null,
         catatan: $('catatan').value.trim(),
-        burger: keranjang,
-        total: totalKeranjang()
+        burger: [...keranjang],
+        total: totalKeranjang(),
+        status: 'Baru'
     };
-    console.log(pesanan); // TODO: kirim ke server / kasir di sini
+
+    const daftarLama = JSON.parse(localStorage.getItem('burgerku_pesanan') || '[]');
+    daftarLama.unshift(pesanan);
+    localStorage.setItem('burgerku_pesanan', JSON.stringify(daftarLama));
 
     keranjang = [];
     renderKeranjang();
     $('form-pesanan').reset();
     $('grup-meja').hidden = false;
-    pesanForm('Pesanan atas nama ' + nama + ' sudah dikirim. Mohon ditunggu ya.', true);
+    pesanForm('');
+
+    tampilkanStruk(pesanan);
 }
 
 $('btn-pesan').addEventListener('click', kirimPesanan);
 $('form-pesanan').addEventListener('submit', e => e.preventDefault());
+
+// Tombol di dialog struk
+$('btn-cetak-struk').addEventListener('click', () => window.print());
+$('btn-tutup-struk').addEventListener('click', () => dialogStruk.close());
+dialogStruk.addEventListener('click', e => { if (e.target === dialogStruk) dialogStruk.close(); });
 
 /* ---------- Notifikasi ---------- */
 function tampilToast(teks) {
@@ -177,35 +253,3 @@ function tampilToast(teks) {
 
 renderPreview(false);
 renderKeranjang();
-function kirimPesanan() {
-    const nama = $('nama').value.trim();
-    const caraMakan = $('cara-makan').value;
-    const meja = $('meja').value.trim();
-
-    if (keranjang.length === 0) return pesanForm('Keranjang masih kosong, racik burger dulu.');
-    if (!nama) { $('nama').focus(); return pesanForm('Isi nama pemesan dulu, ya.'); }
-    if (caraMakan === 'Makan di tempat' && !meja) { $('meja').focus(); return pesanForm('Isi nomor meja dulu, ya.'); }
-
-    const pesanan = {
-        id: Math.floor(100 + Math.random() * 900),
-        waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        nama,
-        caraMakan,
-        meja: caraMakan === 'Makan di tempat' ? meja : null,
-        catatan: $('catatan').value.trim(),
-        burger: keranjang,
-        total: totalKeranjang(),
-        status: 'Baru'
-    };
-
-    // Wajib ada agar masuk ke halaman karyawan:
-    const daftarLama = JSON.parse(localStorage.getItem('burgerku_pesanan') || '[]');
-    daftarLama.unshift(pesanan);
-    localStorage.setItem('burgerku_pesanan', JSON.stringify(daftarLama));
-
-    keranjang = [];
-    renderKeranjang();
-    $('form-pesanan').reset();
-    $('grup-meja').hidden = false;
-    pesanForm('Pesanan atas nama ' + nama + ' sudah dikirim. Mohon ditunggu ya.', true);
-}
